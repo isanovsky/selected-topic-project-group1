@@ -1,0 +1,5 @@
+model,validation,training BA,validation BA,overfitting gap (train - validation)
+Random forest,shuffled 10-fold (leaky),1.0,0.9315543317439239,0.06844566825607612
+Random forest,episode-pair folds (blocked),1.0,0.4736134081448,0.5263865918552
+IB1 (1-NN),shuffled 10-fold (leaky),1.0,0.973782858570404,0.02621714142959597
+IB1 (1-NN),episode-pair folds (blocked),1.0,0.49206255403917554,0.5079374459608245

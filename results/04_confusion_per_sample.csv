@@ -1,0 +1,3 @@
+validation,TN (open->open),FP (open->closed),FN (closed->open),TP (closed->closed)
+shuffled 10-fold (leaky),7925,332,650,6073
+episode-pair folds (blocked),4994,3263,4421,2302

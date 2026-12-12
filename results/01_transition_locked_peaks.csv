@@ -1,0 +1,5 @@
+,transition,composite,n,peak,peak time (s),minimum,minimum time (s)
+0,closures,"frontal: AF3, AF4",10,96.667,-0.133,-32.461,-1.117
+1,closures,"posterior: O1, O2, P7, P8",10,8.355,1.398,-10.402,-0.219
+2,openings,"frontal: AF3, AF4",11,67.724,-0.438,-30.947,0.414
+3,openings,"posterior: O1, O2, P7, P8",11,6.204,1.18,-7.204,-0.383

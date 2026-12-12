@@ -1,0 +1,24 @@
+transition,time_s,type,category,next_episode_s,scored
+1,1.469,closure,"closure, sustained",5.336,True
+2,6.805,opening,opening after sustained,3.633,True
+3,10.438,closure,"closure, sustained",2.359,True
+4,12.797,opening,opening after sustained,4.203,True
+5,17.0,closure,"closure, sustained",3.57,True
+6,20.57,opening,opening after sustained,2.086,True
+7,22.656,closure,"closure, blink",0.211,True
+8,22.867,opening,opening after blink,3.242,True
+9,26.109,closure,"closure, sustained",7.891,True
+10,34.0,opening,opening after sustained,6.969,True
+11,40.969,closure,"closure, sustained",5.344,True
+12,46.312,opening,opening after sustained,5.664,True
+13,51.977,closure,"closure, sustained",18.758,True
+14,70.734,opening,opening after sustained,16.023,True
+15,86.758,closure,"closure, sustained",7.586,True
+16,94.344,opening,opening after sustained,5.094,True
+17,99.438,closure,"closure, blink",0.336,True
+18,99.773,opening,opening after blink,1.602,True
+19,101.375,closure,"closure, blink",0.406,True
+20,101.781,opening,opening after blink,9.289,True
+21,111.07,closure,"closure, blink",0.562,True
+22,111.633,opening,opening after blink,5.234,True
+23,116.867,closure,"closure, blink",0.164,False

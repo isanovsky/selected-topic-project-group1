@@ -1,0 +1,7 @@
+,detected closure,detected opening,nothing,detector
+true closure,11.0,0.0,0.0,B1
+true opening,0.0,8.0,3.0,B1
+no transition,0.0,6.0,,B1
+true closure,10.0,0.0,1.0,M1
+true opening,1.0,8.0,2.0,M1
+no transition,0.0,2.0,,M1

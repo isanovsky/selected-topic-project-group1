@@ -1,0 +1,15 @@
+,value
+file,dataset/eeg-headset.csv
+rows (samples),14980
+columns,14 EEG channels + eye_state
+sampling rate (Hz),128
+duration (s),117.03
+channels,"AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4"
+label codes in file (count),"{1: 8257, 2: 6723}"
+open samples,8257
+closed samples,6723
+closed share,44.88%
+eye-state episodes,24
+transitions,23
+missing values,0
+transmission-error rows,"[898, 10386, 11509, 13179]"

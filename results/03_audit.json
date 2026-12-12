@@ -1,0 +1,17 @@
+{
+  "matching_agrees": {
+    "B0, median 0 s": true,
+    "B0, median 0.25 s": true,
+    "B0, median 0.5 s": true,
+    "B0, median 1 s": true,
+    "B0, median 2 s": true,
+    "B0, median 4 s": true,
+    "B1": true,
+    "M1": true
+  },
+  "label_isolation_unchanged_folds": {
+    "B1": 22,
+    "M1": 22
+  },
+  "folds": 22
+}
