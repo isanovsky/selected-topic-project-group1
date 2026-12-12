@@ -1,0 +1,41 @@
+validation,decoder,start (s),initial state,BA from start,"paper's model, same samples",recovery (s)
+leave-one-transition-out,Step + latch,0,correct,0.6379339254487661,0.5142140201478925,0.0
+leave-one-transition-out,Step + latch,0,wrong,0.6272763016144438,0.5142140201478925,1.46875
+leave-one-transition-out,sLDA + latch,0,correct,0.8649761759709118,0.5142140201478925,0.0
+leave-one-transition-out,sLDA + latch,0,wrong,0.8538893822073288,0.5142140201478925,1.46875
+leave-one-transition-out,Step + latch,10,correct,0.6509412878460394,0.5024756626839348,0.0
+leave-one-transition-out,Step + latch,10,wrong,0.6483303217885982,0.5024756626839348,0.4375
+leave-one-transition-out,sLDA + latch,10,correct,0.8550760379022357,0.5024756626839348,0.0
+leave-one-transition-out,sLDA + latch,10,wrong,0.8515034668787715,0.5024756626839348,0.4375
+leave-one-transition-out,Step + latch,20,correct,0.6478253599315108,0.48725816494483254,0.0
+leave-one-transition-out,Step + latch,20,wrong,0.6419419083065575,0.48725816494483254,0.5703125
+leave-one-transition-out,sLDA + latch,20,correct,0.8427303863535028,0.48725816494483254,0.0
+leave-one-transition-out,sLDA + latch,20,wrong,0.8359130535182395,0.48725816494483254,0.5703125
+leave-one-transition-out,Step + latch,40,correct,0.5977298938538336,0.479580775675262,0.0
+leave-one-transition-out,Step + latch,40,wrong,0.5889157912897309,0.479580775675262,0.96875
+leave-one-transition-out,sLDA + latch,40,correct,0.8047565391462659,0.479580775675262,0.0
+leave-one-transition-out,sLDA + latch,40,wrong,0.7945179351576619,0.479580775675262,0.96875
+leave-one-transition-out,Step + latch,60,correct,0.790351956647603,0.46265071975039607,0.0
+leave-one-transition-out,Step + latch,60,wrong,0.5222903695966753,0.46265071975039607,10.734375
+leave-one-transition-out,sLDA + latch,60,correct,0.840994364218206,0.46265071975039607,0.0
+leave-one-transition-out,sLDA + latch,60,wrong,0.5701692556512893,0.46265071975039607,10.734375
+episode pairs (notebook 02 folds),Step + latch,0,correct,0.5263340444792911,0.4762759136069259,0.0
+episode pairs (notebook 02 folds),Step + latch,0,wrong,0.5156764206449687,0.4762759136069259,1.46875
+episode pairs (notebook 02 folds),sLDA + latch,0,correct,0.7484063886872652,0.4762759136069259,0.0
+episode pairs (notebook 02 folds),sLDA + latch,0,wrong,0.7373939664839975,0.4762759136069259,1.46875
+episode pairs (notebook 02 folds),Step + latch,10,correct,0.5300135735652656,0.4634529593830512,0.0
+episode pairs (notebook 02 folds),Step + latch,10,wrong,0.5274026075078242,0.4634529593830512,0.4375
+episode pairs (notebook 02 folds),sLDA + latch,10,correct,0.7798510366053983,0.4634529593830512,0.0
+episode pairs (notebook 02 folds),sLDA + latch,10,wrong,0.7762784655819341,0.4634529593830512,0.4375
+episode pairs (notebook 02 folds),Step + latch,20,correct,0.5180057478234198,0.4400451434952226,0.0
+episode pairs (notebook 02 folds),Step + latch,20,wrong,0.5113299377733248,0.4400451434952226,0.5703125
+episode pairs (notebook 02 folds),sLDA + latch,20,correct,0.7983692578464789,0.4400451434952226,0.0
+episode pairs (notebook 02 folds),sLDA + latch,20,wrong,0.7922056418584326,0.4400451434952226,0.5703125
+episode pairs (notebook 02 folds),Step + latch,40,correct,0.43420735088383533,0.4281275425537914,0.0
+episode pairs (notebook 02 folds),Step + latch,40,wrong,0.42539324831973274,0.4281275425537914,0.96875
+episode pairs (notebook 02 folds),sLDA + latch,40,correct,0.7496138339093099,0.4281275425537914,0.0
+episode pairs (notebook 02 folds),sLDA + latch,40,wrong,0.7393752299207059,0.4281275425537914,0.96875
+episode pairs (notebook 02 folds),Step + latch,60,correct,0.6765961388546786,0.4249051185977155,0.0
+episode pairs (notebook 02 folds),Step + latch,60,wrong,0.4085345518037508,0.4249051185977155,10.734375
+episode pairs (notebook 02 folds),sLDA + latch,60,correct,0.7645454657633979,0.4249051185977155,0.0
+episode pairs (notebook 02 folds),sLDA + latch,60,wrong,0.6697467976931482,0.4249051185977155,10.734375

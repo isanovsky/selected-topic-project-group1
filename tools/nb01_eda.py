@@ -6,14 +6,13 @@ md('''
 # 01 · Exploratory data analysis of the EEG Eye State recording
 
 This notebook describes the data and finds where the eye-state information sits in the signal. It is the
-first of four notebooks:
+first of three notebooks:
 
 | Notebook | Question |
 |---|---|
 | **01_EDA** (this one) | What is in the recording, and where does the eye state show up in the signal? |
 | 02_Replication_Leakage_Audit | Does the published 97% accuracy reproduce, and does it survive time-respecting validation? |
-| 03_Transition_Detection | If the information sits at the moments the eyes close or open, can those moments be detected? |
-| 04_Model_Diagnostics | Learning curves, overfitting, calibration, ROC/PR, confusion matrices and permutation nulls |
+| 03_Transition_Detection | If the information sits at the moments the eyes close or open, can those moments be detected, and how robust is that? |
 
 **Data.** One subject, one continuous 117-s recording with a 14-channel Emotiv EPOC headset at 128 Hz,
 labelled open/closed from video (Roesler, 2013; UCI *EEG Eye State*, DOI 10.24432/C57G7J; Kaggle mirror

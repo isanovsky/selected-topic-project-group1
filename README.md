@@ -10,11 +10,13 @@
 > accuracy 0.48, 95% CI 0.38–0.64). The published per-state value ranges trace back to one transmission error left
 > in the corpus. Exploratory analysis locates the eye-state information in frontal ocular potentials at the moments
 > the eyes close or open, not in a steady signal during the episodes. Reformulating the task as typed event
-> detection, a causal two-channel step rule and a whitened spatio-temporal template detect eye-state transitions
-> with F1 0.81 and 0.84 under nested leave-one-transition-out validation, far above a time-preserving null
-> (average precision 0.80–0.83 vs. a null 95th percentile of 0.13, p = 0.005). Standard diagnostics (learning
-> curves, overfitting gaps, calibration, ROC/PR) all pass the original model under leaky folds and all fail it
-> under time-respecting folds. We release the full pipeline as a reusable leakage-audit template for
+> detection, a causal two-channel step detector and a shrinkage-LDA spatio-temporal template detect eye-state
+> transitions with F1 0.81 and 0.84 under nested leave-one-transition-out validation, far above a time-preserving
+> null (average precision 0.80–0.83 vs. a null 95th percentile of 0.13, p = 0.005). Detection stays near F1 0.8 across
+> a multiverse of fixed design choices, channel loss and added noise; the two detectors cannot be separated in
+> accuracy (equivalence within ±0.10 F1 not shown), but the learned template rejects injected electrode pops that the
+> step rule turns into false alarms. A latch turns detections back into eye states (balanced accuracy 0.865) and is
+> insensitive to a wrong initial state. We release the full pipeline as a reusable leakage-audit template for
 > single-session physiological time series.
 
 **Keywords:** EEG, eye state, temporal data leakage, blocked cross-validation, reproducibility, event detection,
@@ -31,28 +33,32 @@ ocular artifacts, consumer-grade EEG, brain–computer interfaces.
 | The paper's honest result | Episode-blocked validation: KStar accuracy **0.492**, balanced accuracy **0.476** (95% CI 0.38–0.64) vs 0.973 claimed. No panel model beats chance. |
 | Table I / Fig. 2 of the paper | Every eyes-open extreme in Table I is the integer part of **one corrupted row (13179)**. |
 | Where is the information? | In **frontal ocular potentials at the transitions** (+97 units at AF3/AF4 just before a closure; posterior sites within ±10). No alpha difference inside the episodes. |
-| Can transitions be detected? | **Yes.** M1 (whitened template) **F1 0.84** (0.70–0.95), B1 (causal frontal step) **F1 0.81** (0.67–0.93); the paper's model turned into transitions: F1 0.25. |
+| Can transitions be detected? | **Yes.** sLDA (shrinkage-LDA template) **F1 0.84** (0.70–0.95), Step (causal frontal step detector) **F1 0.81** (0.67–0.93); the paper's model turned into transitions (KStar baseline): F1 0.25. |
 | Above chance? | AP 0.80–0.83 vs circular-shift null 95th percentile 0.13; p = 0.005 (smallest possible with 199 surrogates). |
-| Learned vs simple? | Not distinguishable: ΔF1 (M1 − B1) = +0.03 (−0.10 to +0.15). The causal two-channel rule is the natural online choice. |
-| Back to states | M1 + latch: balanced accuracy **0.865** under leave-one-transition-out (ΔBA +0.35, CI +0.17 to +0.47 over the paper's model); 0.748 on the episode-pair folds (gain not established). |
-| Diagnostics | Leakage hides overfitting: train–validation gap 0.03–0.07 under shuffled CV vs 0.51–0.53 under blocked CV; ROC AUC 0.984 vs 0.420; honest 1-NN score inside a circular-shift null (p = 0.42). The learned detector overfits moderately (AP 0.876 resubstitution vs 0.798 out-of-fold) and needs ~6 labelled transitions per type to level off. See notebook 04. |
+| Learned vs simple? | **Inconclusive.** ΔF1 (sLDA − Step) = +0.03, 90% CI −0.08 to +0.13: neither better nor shown equivalent within ±0.10. Both still improve with more training transitions. Step is the natural online choice (causal, ≈ 0.15-s delay); sLDA is far more robust to electrode pops. |
+| Back to states | sLDA + latch: balanced accuracy **0.865** under leave-one-transition-out (ΔBA +0.35, CI +0.17 to +0.47 over the paper's model); 0.748 on the episode-pair folds (gain not established). A wrong initial state costs ≈ 0.01 BA. |
+| Robust to choices made by eye? | Step F1 0.73–0.83 over all 27 combinations of its fixed constants; sLDA 0.65–0.86 over 24 random combinations of six constants (median 0.77). |
+| Robust to perturbations? | Single-channel loss and white noise down to 0 dB: F1 0.74–0.83. Large (200-unit) pops on AF3/AF4: Step F1 0.60, 8/12 pops → false alarm; sLDA F1 0.88, 0/12. |
 
-**What is not shown:** anything beyond one subject, one session and one headset; that the learned detector beats
-the simple rule; that transitions beat per-sample models designed for this signal.
+**What is not shown:** anything beyond one subject, one session and one headset; whether the learned detector is
+better or worse than the simple rule in accuracy; that transitions beat per-sample models designed for this signal.
 
 ## Overall findings and verdict
 
 The project answers two questions in sequence: *is the published 97% result valid?* (notebook 02) and, if not,
-*what information does this EEG actually carry about the eyes, and can it be used?* (notebooks 01, 03, 04).
+*what information does this EEG actually carry about the eyes, and can it be used?* (notebooks 01 and 03).
 
 ### Final decision
 
 > **The paper's 97% does not survive honest validation: per-sample eye-state prediction on this recording is at
 > chance.** The reason for the failure points to what works: the eye state shows up as frontal ocular potentials
 > *when it changes*, not as a steady signal while it lasts. Detecting those changes finds about four of five
-> transitions with one to three false alarms per minute, far above a time-preserving null, and a simple causal
-> two-channel rule does as well as a learned 14-channel template. Turning detections back into states is the weak
-> link. None of this has been tested beyond one subject and one session.
+> transitions with one to three false alarms per minute, far above a time-preserving null, and the result survives
+> changes to every fixed design choice, channel loss and added noise. Whether a simple causal two-channel rule is as
+> accurate as a learned shrinkage-LDA template is inconclusive at this sample size; the rule is the natural online
+> choice because it is causal, while the template is far more robust to single-channel artifacts. Turning detections
+> back into states is the weak link (each missed transition costs an episode), although a wrong initial state is
+> harmless. None of this has been tested beyond one subject and one session.
 
 ### Verdict on the original paper's claims (notebook 02, §7)
 
@@ -63,39 +69,45 @@ The project answers two questions in sequence: *is the published 97% result vali
 | C3. Open eyes widen the value range; two hemispheric sensor groups | Every Table I eyes-open extreme is one corrupted sample (row 13179) | **Not supported** |
 | C4. > 97% accuracy, suitable for control applications | Rests on C1; one subject; multi-subject results not shown | **Not supported** |
 
-### Verdict on the transition analysis (notebook 03, §9)
+### Verdict on the transition analysis (notebook 03, §10)
 
 | Claim | Evidence | Verdict |
 |---|---|---|
 | T1. Eye-state transitions can be detected from this EEG | AP 0.80–0.83 vs null 95th percentile ≈ 0.13; Holm p = 0.01; F1 0.81–0.84 | **Supported** (this recording) |
-| T2. Detecting transitions beats deriving them from the paper's state classifier | ΔF1 +0.59 (M1) and +0.56 (B1) over B0, intervals well above 0, with B0 tuned after the fact | **Supported** |
+| T2. Detecting transitions beats deriving them from the paper's state classifier | ΔF1 +0.59 (sLDA) and +0.56 (Step) over the KStar baseline, intervals well above 0, with the baseline tuned after the fact | **Supported** |
 | T3. The information is in frontal ocular potentials | Posterior-only F1 0.23; frontal-only 0.79; AF3 + AF4 only 0.77 | **Supported** |
-| T4. The learned template beats the simple frontal step | ΔF1 +0.03 (−0.10 to +0.15) | **Not supported** |
+| T4. The learned template (sLDA) beats the simple frontal step (Step) | ΔF1 +0.03 (95% CI −0.10 to +0.15); learning curves still rising at ≈ 21 transitions | **Not supported** |
+| T4b. Step is as accurate as sLDA (equivalence, margin ±0.10 F1) | 90% CI −0.08 to +0.13 exceeds the margin; smallest supported margin ±0.13 | **Inconclusive** |
 | T5. Results hold across validation choices | All intervals overlap the primary one; point estimates 0.72–0.88 | **Partly** |
-| T6. Causal (online) detection is feasible | B1 (causal): F1 0.81, median decision delay ≈ 0.15 s; M1 without look-ahead 0.77 | **Supported** (offline simulation) |
-| T7. Transitions + latch predict the state better than the paper's model | M1 + latch: ΔBA +0.35 (+0.17 to +0.47) under leave-one-transition-out; +0.27 (−0.01 to +0.46) on episode pairs | **Partly** |
+| T5b. Results hold across fixed design choices | Step F1 0.73–0.83 (27 combinations); sLDA 0.65–0.86 (24 combinations, median 0.77) | **Supported** for Step; **partly** for sLDA |
+| T6. Causal (online) detection is feasible | Step (causal): F1 0.81, median decision delay ≈ 0.15 s; sLDA without look-ahead 0.77 | **Supported** (offline simulation) |
+| T7. Transitions + latch predict the state better than the paper's model | sLDA + latch: ΔBA +0.35 (+0.17 to +0.47) under leave-one-transition-out; +0.27 (−0.01 to +0.46) on episode pairs; a wrong initial state lowers BA by ≈ 0.01 | **Partly** |
+| T7b. The detectors tolerate channel loss, noise and artifacts | Single-channel loss and white noise down to 0 dB: F1 0.74–0.83. Large frontal pops: Step F1 0.60 (8/12 pops → false alarm), sLDA 0.88 (0/12) | **Supported** for sLDA; **partly** for Step |
 | T8. Any of this generalises to other sessions, subjects or headsets | One recording | **Not testable here** |
 
-### What the diagnostics add (notebook 04, §11)
+### Stress tests (notebook 03, §8)
 
-| Diagnostic | Per-sample classifiers (paper's task) | Transition detectors (reformulated task) |
+| Test | Result | What it changes in the conclusions |
 |---|---|---|
-| Learning curve | Rises to 0.93–0.97 under shuffled CV (sampling density in time); flat at 0.44–0.49 under blocked CV | M1 levels off at AP ≈ 0.80 after about six labelled transitions per type, below the label-free B1 (0.83) |
-| Overfitting | Train BA = 1 under both protocols; gap 0.03–0.07 under shuffled CV, 0.51–0.53 under blocked CV | M1: AP 0.876 → 0.798 from resubstitution to out-of-fold; B1: 0.834 → 0.830 |
-| Chance level | 1-NN inside the circular-shift null (p = 0.42); logistic regression below it | AP far outside the circular-shift null |
-| Ranking / calibration | AUC 0.984, Brier 0.068 under leakage; AUC 0.420, Brier 0.335 under blocked CV | Thresholds on a broad F1 plateau for closures; shrinkage curve peaks at γ = 0.7–0.9 |
-| Confusion | Open recall 60%, closed 34% under blocked CV | Errors are mostly missed or false openings; closures almost always found |
+| 8.1 Sensitivity to fixed design choices (window, bin, jitter, peak separation, background exclusion, outlier cutoff) | Step F1 0.79–0.83 one at a time, 0.73–0.83 over all 27 combinations; sLDA 0.75–0.84 one at a time except a 1.5-s window (0.64), 0.65–0.86 over 24 random combinations (median 0.77). Keeping the corrupted row 13179 costs both detectors | "Detectable at F1 ≈ 0.8" survives; the exact sLDA value (0.84) is at the favourable end, a fairer expectation is ≈ 0.77 |
+| 8.2 Learning curve vs number of training transitions (4, 6, 10, 16, all ≈ 21) | sLDA 0.59 → 0.64 → 0.77 → 0.78 → 0.84; Step 0.69 → 0.72 → 0.75 → 0.76 → 0.81; neither has levelled off | sLDA vs Step is undecided *because of data size*, not shown to be equal |
+| 8.3 Equivalence sLDA vs Step (TOST, margin ±0.10 F1) | ΔF1 +0.03, 90% CI −0.08 to +0.13; equivalence and non-inferiority not shown; smallest supported margin ±0.13 | "Step is at least as good" is replaced by "inconclusive"; Step is recommended for being causal, not for accuracy |
+| 8.4 Latch with a wrong or late initial state | Wrong start: BA −0.01 (resynchronises at the first true transition); worst case is a wrong start in a long episode (start at 60 s: 0.84 → 0.57) | T7 does not depend on knowing the initial state |
+| 8.5 Perturbations (channel loss, white noise 20–0 dB, injected electrode pops 50–200 units) | Channel loss and noise: F1 0.74–0.83 for both. 200-unit pops on AF3/AF4: Step 8/12 pops → false alarm (F1 0.60), sLDA 0/12 (F1 0.88) | The learned template's real advantage is artifact rejection, invisible in F1 on this clean recording |
 
 ### Strength of the evidence
 
 - **Established (this recording):** the 2.7% error is reproducible and is a leakage artifact; Table I comes from one
   transmission error; under corrected validation the paper's model and its whole panel are at chance; transitions are
   detectable from frontal ocular potentials far above a time-preserving null.
-- **Supported, not established:** a causal two-channel rule is as good as a learned template; transitions plus a latch
-  recover part of the eye state (clear under leave-one-transition-out, interval just includes 0 on episode pairs);
-  no state-separating signal inside the episodes (a small alpha effect cannot be excluded with 17 episodes).
-- **Not shown:** that transition detection beats per-sample models designed for this signal; anything beyond one
-  subject, one session and one headset.
+- **Supported, not established:** detection at F1 ≈ 0.8 does not hinge on the fixed design choices, channel loss or
+  noise; transitions plus a latch recover part of the eye state (clear under leave-one-transition-out, interval just
+  includes 0 on episode pairs) and do not need the initial state; no state-separating signal inside the episodes (a
+  small alpha effect cannot be excluded with 17 episodes).
+- **Inconclusive:** whether the learned template or the causal rule is more accurate; sLDA is more robust to
+  single-channel artifacts.
+- **Not shown:** that transition detection beats per-sample models designed for this signal; everyday false-alarm
+  rates with natural blinks and saccades; anything beyond one subject, one session and one headset.
 
 ### Relation to prior work and contribution
 
@@ -106,9 +118,20 @@ Kleifges et al., 2017) and shrinkage LDA (Blankertz et al., 2011) are establishe
 methodologically new. **What this project adds** (within a web and arXiv search, December 2026; not exhaustive): an
 exact replication of the paper's KStar numbers and of the Table I artifact; a typed transition detector evaluated with
 nested leave-one-transition-out, event-level metrics, intervals, a time-preserving null, alternative validation schemes
-and a negative control; the finding that a causal two-channel rule matches a learned 14-channel template; a comparison
-of transition-based state decoding with the paper's model on the folds of its honest result; and a set of standard ML
-diagnostics showing how each one is fooled by leaky folds.
+and a negative control; the finding that a causal two-channel rule cannot be separated in accuracy from a learned
+14-channel shrinkage-LDA template but is far less robust to single-channel artifacts; a comparison of transition-based
+state decoding with the paper's model on the folds of its honest result; and stress tests of every claim (design-choice
+multiverse, learning curve in training transitions, equivalence test, latch initial-state sensitivity, artifact
+injection).
+
+### Detector names
+
+The detectors are named after what they are, not coded. **sLDA** is the established shrinkage linear discriminant
+analysis on spatio-temporal features for single-trial ERP classification (Blankertz et al., 2011), applied here at
+every sample as a sliding detector. **Step** is a classical two-window moving-average difference (a boxcar step or
+edge filter) on the AF3 + AF4 average; it has no specific author, so its name says what it computes. The **KStar
+baseline** is the paper's own model (Rösler & Suendermann, 2013) with its predicted state changes read as transitions.
+Earlier drafts called them M1, B1 and B0.
 
 ### What would make it conclusive
 
@@ -128,15 +151,14 @@ eeg-eye-state-transitions/
 ├── notebooks/
 │   ├── 01_EDA.ipynb                       # data card, quality, episodes, temporal dependence, where the information is
 │   ├── 02_Replication_Leakage_Audit.ipynb # exact replication of the 2013 paper, leakage audit, honest result
-│   ├── 03_Transition_Detection.ipynb      # typed transition detectors, nested event-level evaluation, null, latch
-│   └── 04_Model_Diagnostics.ipynb         # learning curves, overfitting, calibration, ROC/PR, confusion, validation curves
+│   └── 03_Transition_Detection.ipynb      # transition detectors, nested event-level evaluation, null, latch, stress tests
 ├── src/                                   # shared code used by the notebooks
 │   ├── config.py                          # paths, seed, sampling rate, sensor groups, protocol constants, colours
 │   ├── data.py                            # loading + validation + cleaning of the CSV; episodes and transitions
 │   ├── models.py                          # Weka-faithful KStar and the paper's classifier panel (scikit-learn)
 │   ├── evaluation.py                      # blocked/episode folds, forward chaining, episode bootstrap, Wilson CI
 │   ├── events.py                          # event matching, event metrics, segment bootstrap, latch
-│   ├── detectors.py                       # B1 frontal step, M1 whitened template, nested runs, AP, circular-shift null
+│   ├── detectors.py                       # Step and sLDA detectors, nested runs, AP, circular-shift null
 │   ├── plotting.py                        # figure style (vertical layouts, exact value labels), save helpers
 │   └── io_utils.py                        # saving tables, JSON and out-of-fold predictions
 ├── figures/                               # every figure, saved as PNG by the notebooks
@@ -145,7 +167,7 @@ eeg-eye-state-transitions/
 │   ├── build_notebooks.py                 # (re)generates the notebooks from the nb0*_*.py specifications
 │   ├── run_notebooks.py                   # executes the notebooks in order and saves their outputs
 │   ├── validate_results.py                # checks a local run against the reference numbers
-│   └── nb01_eda.py ... nb04_diagnostics.py, nbtools.py   # notebook specifications
+│   └── nb01_eda.py, nb02_audit.py, nb03_transitions.py, nbtools.py   # notebook specifications
 ├── requirements.txt
 └── README.md
 ```
@@ -162,7 +184,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Run everything and check the numbers (about 10–20 minutes in total):
+Run everything and check the numbers (about 40–50 minutes in total; notebook 03 alone about 30 minutes):
 
 ```powershell
 python tools/run_notebooks.py
@@ -183,7 +205,8 @@ To edit a notebook's content, change its specification in `tools/nb0*_*.py` and 
 `python tools/build_notebooks.py` (this overwrites the notebooks without outputs), then run them again.
 
 **Reproducibility.** All randomness is seeded (`SEED = 42` in `src/config.py`); folds, bootstraps and surrogates are
-deterministic. `tools/validate_results.py` runs 20 checks (dataset checksum, data card and the key numbers of notebooks 02–03) against the reference run.
+deterministic. `tools/validate_results.py` runs 20 checks (dataset checksum, data card, the key numbers of notebooks 02–03 and the
+presence of the stress-test tables) against the reference run.
 
 ## Method in brief
 
@@ -197,8 +220,9 @@ deterministic. `tools/validate_results.py` runs 20 checks (dataset checksum, dat
    validation schemes (purge 1.5/4 s, episode pairs, forward chaining) and channel ablations with a posterior-only
    negative control.
 6. **Back to states.** A parameter-free latch converts typed detections into an eye-state sequence.
-7. **Diagnostics.** Learning curves, overfitting gaps, permutation nulls, ROC/PR, calibration (Brier, ECE), confusion
-   matrices, threshold and shrinkage validation curves, and a labelled-data learning curve for the detector.
+7. **Stress tests.** A multiverse over six fixed design choices; a learning curve against the number of labelled
+   training transitions; an equivalence (TOST) test of the two detectors; latch sensitivity to a wrong or late initial
+   state; and perturbations (channel loss, white noise at 20–0 dB, injected electrode pops).
 
 ## Intended users, value and limitations (insight / tool / service)
 
@@ -207,19 +231,19 @@ deterministic. `tools/validate_results.py` runs 20 checks (dataset checksum, dat
 | **Insight** | On single-session EEG benchmarks, shuffled CV can turn a chance-level model into a "97%" one; the eye-state signal in consumer EEG is ocular and lives at the transitions. |
 | **Tool** | The pipeline is a reusable *leakage audit* for any single-recording time-series classifier: time-index control, exclusion-radius curve, blocked/episode folds, circular-shift null, nested tuning, event-level scoring. |
 | **Users** | Reviewers and editors checking EEG/BCI claims; researchers and students using public single-session datasets; developers of consumer neurotech who need defensible accuracy numbers; teachers of ML evaluation. |
-| **Value** | Prevents publishing or deploying leakage artifacts; gives a minimal reporting standard (controls + intervals + null); a causal two-channel transition detector with ~0.15-s delay as a strong, simple baseline for blink/eye-closure triggers. |
-| **Limitations** | One subject, one session, one headset; 23 transitions; video annotation of unknown precision; the transition analysis was developed on this recording (no untouched test set); the detectable signal is ocular, not cortical. |
+| **Value** | Prevents publishing or deploying leakage artifacts; gives a minimal reporting standard (controls + intervals + null); a causal two-channel transition detector with ~0.15-s delay as a strong, simple baseline for blink/eye-closure triggers, and evidence that a learned multichannel template is needed where electrode artifacts are common. |
+| **Limitations** | One subject, one session, one headset; 23 transitions; video annotation of unknown precision; the transition analysis was developed on this recording (no untouched test set; the design-choice multiverse bounds, but does not remove, this concern); artifact robustness was tested only with simulated pops; the detectable signal is ocular, not cortical. |
 
 ## Mapping to the paper and slides
 
 | Paper / PPT section | Source in this repository |
 |---|---|
 | Title | This README (title, short title, keywords) |
-| Introduction | Notebook 02 §1 (claims), notebook 03 §8.2 (prior work), README abstract |
+| Introduction | Notebook 02 §1 (claims), notebook 03 §9.2 (prior work), README abstract |
 | Data Description | Notebook 01 §2–6, `dataset/README.md`, `results/01_data_card.csv` |
 | Exploratory Data Analytics | Notebook 01 §3–11 (quality, distributions, episodes, temporal dependence, transition-locked averages, alpha) |
-| Discussion | README "Overall findings and verdict"; notebook 02 §4–7 (audit, honest result), notebook 03 §6–8 (detection, null, robustness, latch, discussion), notebook 04 (diagnostics) |
-| Conclusion | README "Final decision" and verdict tables (notebook 02 §7, notebook 03 §9); "Intended users" table |
+| Discussion | README "Overall findings and verdict"; notebook 02 §4–7 (audit, honest result), notebook 03 §6–9 (detection, null, robustness, latch, stress tests, discussion) |
+| Conclusion | README "Final decision" and verdict tables (notebook 02 §7, notebook 03 §10); "Intended users" table |
 | References | README "References" (same list as the end of notebook 03) |
 
 ## Citation

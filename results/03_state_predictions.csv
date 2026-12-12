@@ -1,4 +1,4 @@
-sample,y,leave-one-transition-out | KStar per sample (paper's model),"leave-one-transition-out | KStar + median filter 1 s (best of 6, post hoc)",leave-one-transition-out | B1 + latch,leave-one-transition-out | M1 + latch,episode pairs (notebook 02 folds) | KStar per sample (paper's model),episode pairs (notebook 02 folds) | B1 + latch,episode pairs (notebook 02 folds) | M1 + latch
+sample,y,leave-one-transition-out | KStar per sample (paper's model),"leave-one-transition-out | KStar + median filter 1 s (best of 6, post hoc)",leave-one-transition-out | Step + latch,leave-one-transition-out | sLDA + latch,episode pairs (notebook 02 folds) | KStar per sample (paper's model),episode pairs (notebook 02 folds) | Step + latch,episode pairs (notebook 02 folds) | sLDA + latch
 0,0,1,1,0,0,1,0,0
 1,0,1,1,0,0,1,0,0
 2,0,1,1,0,0,1,0,0

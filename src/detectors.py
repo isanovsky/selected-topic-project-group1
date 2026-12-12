@@ -4,13 +4,19 @@ Each detector produces one score trace per transition type (closure, opening). L
 +-``MIN_SEP``) above a threshold are detections. Scores are standardised per fold by the median and
 MAD of the training background (samples more than ``BG_EXCL`` from any transition).
 
-- **B1, frontal step** (hand-crafted, causal): on the AF3+AF4 average, the mean of the last *a*
-  samples minus the mean of the *b* samples before them; closures are peaks of the step, openings of
-  its negative.
-- **M1, whitened spatio-temporal template** (learned): Fisher's discriminant with covariance
-  shrinkage (Blankertz et al., 2011) on 14 channels x 24 bins of 62.5 ms (t - 1 s .. t + 0.5 s), used
-  as a sliding matched filter in coloured noise: w = (Sigma_gamma)^-1 (mu_transition - mu_background).
+- **Step, frontal step detector** (hand-crafted, causal): a two-window moving-average difference on
+  the AF3+AF4 average, i.e. the mean of the last *a* samples minus the mean of the *b* samples before
+  them; closures are peaks of the step, openings of its negative.
+- **sLDA, shrinkage-LDA spatio-temporal template** (learned): Fisher's discriminant with analytic
+  covariance shrinkage (Blankertz et al., 2011) on 14 channels x 24 bins of 62.5 ms
+  (t - 1 s .. t + 0.5 s), used as a sliding matched filter in coloured noise:
+  w = (Sigma_gamma)^-1 (mu_transition - mu_background).
+
+The fixed design constants ``MIN_SEP`` and ``BG_EXCL`` can be changed temporarily with ``design()``
+(used by the sensitivity analysis in notebook 03).
 """
+from contextlib import contextmanager
+
 import numpy as np
 from scipy.linalg import solve
 from scipy.ndimage import maximum_filter1d
@@ -21,6 +27,19 @@ from .evaluation import make_folds, segments
 from .events import match
 
 THR = np.asarray(THR)
+
+
+@contextmanager
+def design(min_sep=None, bg_excl=None):
+    """Temporarily change the minimum peak separation and the background exclusion (in samples)."""
+    global MIN_SEP, BG_EXCL
+    old = MIN_SEP, BG_EXCL
+    MIN_SEP = old[0] if min_sep is None else int(min_sep)
+    BG_EXCL = old[1] if bg_excl is None else int(bg_excl)
+    try:
+        yield
+    finally:
+        MIN_SEP, BG_EXCL = old
 
 
 def window_features(Z, w_pre=W_PRE, w_post=W_POST, bin_=BIN):
@@ -50,12 +69,14 @@ def _masked_sum(C, mask):
 
 
 class TemplateDetector:
-    """M1: per transition type, a shrinkage-LDA (whitened matched-filter) detector."""
+    """sLDA: per transition type, a shrinkage-LDA (whitened matched-filter) detector."""
 
-    def __init__(self, rec, chans=SENSORS, gammas=GAMMAS, whiten=True, w_pre=W_PRE, w_post=W_POST):
+    def __init__(self, rec, chans=SENSORS, gammas=GAMMAS, whiten=True, w_pre=W_PRE, w_post=W_POST, bin_=BIN,
+                 jit=JIT):
         self.n = rec.N
-        self.F = window_features(rec.X[:, rec.channels(chans)], w_pre, w_post)
+        self.F = window_features(rec.X[:, rec.channels(chans)], w_pre, w_post, bin_)
         self.gammas, self.whiten, self.w_pre, self.w_post = tuple(gammas), whiten, w_pre, w_post
+        self.jit = tuple(jit)
         self.C = np.vstack([np.zeros((1, self.F.shape[1])), np.cumsum(self.F, 0)])
         self.S2 = self.F.T @ self.F
 
@@ -74,11 +95,11 @@ class TemplateDetector:
             nu = np.trace(S) / len(S)
         bg = background(N, train, ev_t if bg_t is None else bg_t)
         mu_bg = _masked_sum(self.C, bg) / bg.sum()
-        lo, hi = self.w_pre + 8, self.w_post + 8
+        lo, hi = self.w_pre + max(abs(j) for j in self.jit), self.w_post + max(abs(j) for j in self.jit)
         W, meta = [], []
         for c in (1, 0):
             ts = [t for t, cc in zip(ev_t, ev_c) if cc == c and t >= lo and t + hi <= N and train[t - lo:t + hi].all()]
-            d = F[[t + j for t in ts for j in JIT]].mean(0) - mu_bg
+            d = F[[t + j for t in ts for j in self.jit]].mean(0) - mu_bg
             for g in self.gammas:
                 W.append(solve((1 - g) * S + g * nu * np.eye(len(d)), d, assume_a="pos") if self.whiten else d)
                 meta.append((c, g if self.whiten else None))
@@ -93,7 +114,7 @@ def trailing_mean(v, w):
 
 
 class StepDetector:
-    """B1: frontal step on the AF3+AF4 average. Uses past samples only (causal)."""
+    """Step: two-window moving-average difference on the AF3+AF4 average. Uses past samples only (causal)."""
 
     def __init__(self, rec, chans=("AF3", "AF4"), ab=AB):
         z = rec.X[:, rec.channels(chans)].mean(1)
@@ -246,8 +267,8 @@ def average_precision(res, cols, ev_t, ev_c, ev_w):
 
 def default_setups(rec):
     """Detectors with a single default parameter and the lowest threshold (threshold-free analyses)."""
-    return {"B1": (StepDetector(rec, ab=(AB[0],)), {1: (AB[0], THR[0]), 0: (AB[0], THR[0])}),
-            "M1": (TemplateDetector(rec, gammas=(GAMMAS[0],)), {1: (GAMMAS[0], THR[0]), 0: (GAMMAS[0], THR[0])})}
+    return {"Step": (StepDetector(rec, ab=(AB[0],)), {1: (AB[0], THR[0]), 0: (AB[0], THR[0])}),
+            "sLDA": (TemplateDetector(rec, gammas=(GAMMAS[0],)), {1: (GAMMAS[0], THR[0]), 0: (GAMMAS[0], THR[0])})}
 
 
 def null_ap(rec, det, fixed, region, n_surr=N_SURR, seed=SEED):

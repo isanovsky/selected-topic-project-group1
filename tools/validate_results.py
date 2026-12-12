@@ -54,23 +54,25 @@ def main():
     check("KStar b=40 honest BA", hon.loc["KStar b=40", "BA, honest"], 0.476)
 
     main_tab = load("03_main_result", index_col=0)
-    f1 = {k[:2]: v for k, v in main_tab["F1"].items()}
-    check("B0 event F1", f1["B0"], 0.250)
-    check("B1 event F1", f1["B1"], 0.809)
-    check("M1 event F1", f1["M1"], 0.837)
+    f1 = {k.split(":")[0]: v for k, v in main_tab["F1"].items()}
+    check("KStar baseline event F1", f1["KStar baseline"], 0.250)
+    check("Step (frontal step detector) event F1", f1["Step"], 0.809)
+    check("sLDA (shrinkage-LDA template) event F1", f1["sLDA"], 0.837)
 
     null = load("03_null_average_precision", index_col=0)
-    check("B1 average precision", null.loc["B1", "observed AP"], 0.830)
-    check("M1 average precision", null.loc["M1", "observed AP"], 0.798)
-    check("B1 null p", null.loc["B1", "p (one-sided)"], 0.005, 0.0001)
-    check("M1 null p", null.loc["M1", "p (one-sided)"], 0.005, 0.0001)
+    check("Step average precision", null.loc["Step", "observed AP"], 0.830)
+    check("sLDA average precision", null.loc["sLDA", "observed AP"], 0.798)
+    check("Step null p", null.loc["Step", "p (one-sided)"], 0.005, 0.0001)
+    check("sLDA null p", null.loc["sLDA", "p (one-sided)"], 0.005, 0.0001)
 
     st = load("03_state_decoding", index_col=[0, 1])["balanced accuracy"]
-    check("M1 + latch BA, leave-one-transition-out", st[("leave-one-transition-out", "M1 + latch")], 0.865)
-    check("M1 + latch BA, episode pairs", st[("episode pairs (notebook 02 folds)", "M1 + latch")], 0.748)
+    check("sLDA + latch BA, leave-one-transition-out", st[("leave-one-transition-out", "sLDA + latch")], 0.865)
+    check("sLDA + latch BA, episode pairs", st[("episode pairs (notebook 02 folds)", "sLDA + latch")], 0.748)
 
-    diag = ROOT / "results" / "04_learning_curves_per_sample.csv"
-    CHECKS.append((diag.exists(), "notebook 04 outputs present", str(diag.exists()), "True", 0))
+    stress = ["03_design_multiverse", "03_learning_curve_transitions", "03_equivalence_slda_step",
+              "03_latch_initial_state", "03_perturbations"]
+    present = all((RES / f"{n}.csv").exists() for n in stress)
+    CHECKS.append((present, "stress-test tables of notebook 03 present", str(present), "True", 0))
 
     width = max(len(c[1]) for c in CHECKS)
     for ok, label, value, expected, tol in CHECKS:

@@ -1,4 +1,4 @@
-transition,time_s,type,category,next_episode_s,scored,B1,M1,"M1, look-ahead 0 s"
+transition,time_s,type,category,next_episode_s,scored,Step,sLDA,"sLDA, look-ahead 0 s"
 1,1.46875,closure,"closure, sustained",5.3359375,True,hit -0.09 s,hit +0.03 s,hit
 2,6.8046875,opening,opening after sustained,3.6328125,True,hit +0.07 s,hit +0.07 s,missed
 3,10.4375,closure,"closure, sustained",2.359375,True,hit -0.12 s,hit +0.01 s,hit

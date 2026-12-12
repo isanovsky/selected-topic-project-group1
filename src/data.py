@@ -100,11 +100,11 @@ class Recording:
         return t
 
 
-def load_recording(path=DATA_FILE):
+def load_recording(path=DATA_FILE, bad_z=BAD_ROW_Z):
     """Load, map labels (majority code = open, as in the paper: 55.12% open) and clean.
 
     Transmission errors are rows whose largest robust z-score over the 14 channels exceeds
-    ``BAD_ROW_Z``; they are replaced by linear interpolation, which keeps the 128-Hz time grid.
+    ``bad_z`` (default ``BAD_ROW_Z``); they are replaced by linear interpolation, which keeps the 128-Hz time grid.
     The rule does not look at the labels.
     """
     raw = load_raw(path)
@@ -115,7 +115,7 @@ def load_recording(path=DATA_FILE):
     med = np.median(X_raw, axis=0)
     mad = 1.4826 * np.median(np.abs(X_raw - med), axis=0)
     max_z = np.max(np.abs(X_raw - med) / mad, axis=1)
-    bad = np.flatnonzero(max_z > BAD_ROW_Z)
+    bad = np.flatnonzero(max_z > bad_z)
     X = X_raw.copy()
     X[bad] = np.nan
     X = pd.DataFrame(X).interpolate(limit_direction="both").to_numpy()
