@@ -1,5 +1,10 @@
 # Detect the Change, Not the State: Temporal Leakage Invalidates the 97% EEG Eye-State Benchmark, and Event-Level Detection of Ocular Transitions Recovers the Signal
 
+Author :
+1. M. Hanan Zakian Farkhani
+2. Ichsan Ali Darmawan
+3. Gholam Naswar Samsu
+
 *Short title:* **Reproducible but not valid — a leakage-controlled re-evaluation of the EEG Eye State benchmark**
 
 > **Abstract.** The UCI *EEG Eye State* corpus (one subject, 117 s, 14-channel consumer-grade Emotiv headset) is a
