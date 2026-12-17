@@ -1,7 +1,0 @@
-validation,comparison,delta BA,95% CI low,95% CI high
-leave-one-transition-out,(sLDA + latch) - (KStar per sample (paper's model)),0.3507621558230193,0.166117109957611,0.473851337413508
-leave-one-transition-out,(Step + latch) - (KStar per sample (paper's model)),0.12371990530087362,-0.05343279220247126,0.35575067091009593
-leave-one-transition-out,(sLDA + latch) - (Step + latch),0.22704225052214566,-0.048947588969683084,0.41780794548834976
-episode pairs (notebook 02 folds),(sLDA + latch) - (KStar per sample (paper's model)),0.2721304750803393,-0.014660903168593609,0.46163080640618387
-episode pairs (notebook 02 folds),(Step + latch) - (KStar per sample (paper's model)),0.050058130872365214,-0.2263353959083988,0.31161537498054287
-episode pairs (notebook 02 folds),(sLDA + latch) - (Step + latch),0.22207234420797406,-0.11414115528579613,0.521072862747696

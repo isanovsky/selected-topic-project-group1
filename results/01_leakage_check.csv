@@ -1,0 +1,5 @@
+,score
+"random 75/25 split, accuracy",0.9621
+"4 contiguous blocks, accuracy",0.531
+"4 contiguous blocks, balanced accuracy",0.5221
+"always answering open, accuracy",0.5512

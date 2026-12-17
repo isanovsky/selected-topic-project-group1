@@ -1,4 +1,0 @@
-,TP,FP,FN,precision,precision 95% CI,recall,recall 95% CI (Wilson),F1,F1 95% CI,false alarms/min,FA/min 95% CI,type-agnostic F1
-"KStar baseline: paper's model, state changes (median 1.0 s, best of 6)",8,34,14,0.19047619047619047,0.12-0.29,0.36363636363636365,0.20-0.57,0.25,0.15-0.34,17.65756018393292,9.2-27.7,0.25
-"Step: frontal step detector (causal, AF3 + AF4)",19,6,3,0.76,0.61-0.91,0.8636363636363636,0.67-0.95,0.8085106382978723,0.67-0.93,3.1160400324587503,0.9-6.0,0.8085106382978723
-sLDA: shrinkage-LDA spatio-temporal template (14 channels),18,3,4,0.8571428571428571,0.72-1.00,0.8181818181818182,0.61-0.93,0.8372093023255814,0.70-0.95,1.5580200162293751,0.0-3.3,0.8837209302325582

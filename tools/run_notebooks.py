@@ -1,11 +1,12 @@
 """Execute the notebooks in order and save them with their outputs.
 
 Usage (from the project root):
-    python tools/run_notebooks.py            # all four notebooks
+    python tools/run_notebooks.py            # all three notebooks
     python tools/run_notebooks.py 01 03      # only the notebooks whose names start with 01 or 03
 
 Every notebook writes its figures to figures/ and its tables to results/. Total runtime is roughly
-10-20 minutes on a laptop CPU (no GPU needed).
+two minutes on a laptop CPU (no GPU needed). Notebook 02 reads results/01_carry.json and notebook 03
+reads results/02_carry.json, so after a change run them in order.
 """
 import sys
 import time

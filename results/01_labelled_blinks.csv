@@ -1,0 +1,5 @@
+label start (s),peak (s),prominence (µV),on common delay
+22.66,22.4,162.73,True
+99.44,99.3,236.49,True
+101.38,101.27,146.76,True
+111.07,111.51,51.03,False

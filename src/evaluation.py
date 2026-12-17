@@ -1,115 +1,112 @@
-"""Time-respecting validation schemes, uncertainty estimates and per-sample prediction helpers.
-
-Validation follows blocked cross-validation for dependent data (Roberts et al., 2017):
-- *episode-pair folds*: the 24 eye-state episodes form 12 consecutive (open, closed) pairs; each fold
-  tests one pair and trains on the rest after deleting ``PAIR_GAP`` samples on each side;
-- *leave-one-transition-out folds*: the recording is cut at the midpoints between scored transitions,
-  so each test segment holds exactly one transition; training excludes the segment +- ``GAP``.
-Uncertainty comes from bootstraps over the units of replication (episodes or test segments),
-never over the 14,980 auto-correlated samples.
-"""
+"""Time-respecting validation: blocked folds, features for the steady signal, event matching and nested k."""
 import numpy as np
+from scipy.signal import welch
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import balanced_accuracy_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
-from .config import GAP, N_BOOT, PAIR_GAP, SEED, W_POST, W_PRE
-from .data import episodes
-
-
-# ----------------------------------------------------------------------------- folds
-def purge_split(n, a, b, gap=PAIR_GAP):
-    """Train/test indices for test block [a, b) with ``gap`` samples deleted on each side."""
-    return np.r_[np.arange(0, max(0, a - gap)), np.arange(min(n, b + gap), n)], np.arange(a, b)
+from .config import FS, K_GRID, MATCH, N_BLOCKS, PURGE, WIN_S
+from .detectors import detect, robust_thresholds
 
 
-def pair_folds(lab, gap=PAIR_GAP):
-    """Episode-pair folds: one consecutive (open, closed) pair of episodes per test fold."""
-    s, e = episodes(lab)
-    groups = [list(range(i, min(i + 2, len(s)))) for i in range(0, len(s), 2)]
-    if len(groups) > 1 and len(groups[-1]) == 1:
-        last = groups.pop()
-        groups[-1].extend(last)
-    return [purge_split(len(lab), s[g[0]], e[g[-1]], gap) for g in groups]
+# ----------------------------------------------------------------------------- blocked folds
+def block_edges(n):
+    return np.linspace(0, n, N_BLOCKS + 1).astype(int)
 
 
-def segments(times, n):
-    """Cut [0, n) at the midpoints between consecutive event times."""
-    b = np.r_[0, (times[:-1] + times[1:]) // 2, n]
-    return np.c_[b[:-1], b[1:]]
+def blocked_folds(times, n):
+    """(test, train) masks for contiguous time blocks; training skips PURGE samples on both sides."""
+    ed = block_edges(n)
+    for a, b in zip(ed[:-1], ed[1:]):
+        yield (times >= a) & (times < b), (times < a - PURGE) | (times >= b + PURGE)
 
 
-def make_folds(regions, n, gap=GAP, past_only=False):
-    """(a, b, train_mask) per held-out region; ``past_only`` gives forward chaining."""
-    folds = []
-    for a, b in regions:
-        train = np.ones(n, bool)
-        train[max(0, a - gap):(n if past_only else min(n, b + gap))] = False
-        folds.append((int(a), int(b), train))
-    return folds
+def logreg(C=0.1):
+    return make_pipeline(StandardScaler(), LogisticRegression(C=C, max_iter=3000, class_weight="balanced"))
 
 
-def forward_folds(rec, segs, min_each=3, gap=GAP):
-    """Forward chaining: a test segment is predicted from the past only, when at least ``min_each``
-    earlier transitions of each type are fully available for training."""
-    folds, keep = [], np.zeros(len(segs), bool)
-    for i, (a, b) in enumerate(segs):
+def blocked_ba(F, labels, times, n, with_train=False):
+    """Balanced accuracy on held-out blocks (and, optionally, the mean score on the training blocks)."""
+    pred, tr_ba = np.full(len(labels), -1), []
+    for te, tr in blocked_folds(times, n):
+        m = logreg().fit(F[tr], labels[tr])
+        pred[te] = m.predict(F[te])
+        if with_train:
+            tr_ba.append(balanced_accuracy_score(labels[tr], m.predict(F[tr])))
+    ba = balanced_accuracy_score(labels, pred)
+    return (ba, float(np.mean(tr_ba))) if with_train else ba
+
+
+def window_features(X, times, win=FS):
+    """Level change, SD and four band powers per channel for the window that ends at each time."""
+    bands, F = [(1, 4), (4, 8), (8, 13), (13, 30)], []
+    for t in times:
+        seg, prev = X[t - win:t], X[t - 3 * FS:t - win]
+        f, P = welch(seg - seg.mean(0), fs=FS, nperseg=win, axis=0)
+        bp = [np.log10(P[(f >= lo) & (f < hi)].mean(0)) for lo, hi in bands]
+        F.append(np.concatenate([seg.mean(0) - prev.mean(0), seg.std(0), *bp]))
+    return np.array(F)
+
+
+# ----------------------------------------------------------------------------- event scoring
+def _f1(P, R):
+    return 2 * P * R / (P + R) if P + R else 0.0
+
+
+def _summary(hits, n, D):
+    H, T = hits[0] + hits[1], n[0] + n[1]
+    P, R = (H / D if D else 0.0), (H / T if T else np.nan)
+    return {"closures": f"{hits[1]}/{n[1]}", "openings": f"{hits[0]}/{n[0]}", "hits": H, "events": T,
+            "detections": D, "false alarms": D - H, "precision": P, "recall": R, "F1": _f1(P, R)}
+
+
+def _count(det_t, det_p, lab_t, lab_c, window):
+    """One-to-one matching of detections to label changes of the same direction."""
+    used, hits, n = np.zeros(len(det_t), bool), {0: 0, 1: 0}, {0: 0, 1: 0}
+    for t, c in zip(lab_t, lab_c):
+        n[c] += 1
+        lag = (t - det_t) / FS
+        ok = (~used) & (det_p == c) & (lag >= window[0]) & (lag <= window[1])
+        if ok.any():
+            used[np.flatnonzero(ok)[np.argmin(np.abs(lag[ok] - 0.3))]] = True
+            hits[c] += 1
+    return hits, n
+
+
+def score(rec, det_t, det_p, region=None, window=MATCH):
+    """Event counts, precision, recall and F1 inside ``region`` (default: all but the first and last second)."""
+    region = rec.scorable if region is None else (region & rec.scorable)
+    keep, lab = region[det_t], region[rec.TT]
+    hits, n = _count(det_t[keep], det_p[keep], rec.TT[lab], rec.TC[lab], window)
+    return _summary(hits, n, int(keep.sum()))
+
+
+def score_against(det_t, det_p, lab_t, lab_c, window=MATCH):
+    """F1 against any set of labels (used with time-shifted labels)."""
+    H = sum(_count(det_t, det_p, lab_t, lab_c, window)[0].values())
+    return _f1(H / len(det_t), H / len(lab_t)) if H else 0.0
+
+
+def nested_robust(rec, d, k_grid=K_GRID, win_s=WIN_S, window=MATCH, details=False):
+    """Choose k on five time blocks, score on the sixth; repeat for every block and pool the counts."""
+    dets = {k: detect(d, *robust_thresholds(d, k, win_s)) for k in k_grid}
+    ed, hits, n, D, chosen, log = block_edges(rec.N), {0: 0, 1: 0}, {0: 0, 1: 0}, 0, [], []
+    for b, (lo, hi) in enumerate(zip(ed[:-1], ed[1:]), 1):
+        test = np.zeros(rec.N, bool)
+        test[lo:hi] = True
         train = np.ones(rec.N, bool)
-        train[max(0, a - gap):] = False
-        lo, hi = W_PRE + 8, W_POST + 8
-        ok = np.array([t >= lo and t + hi <= rec.N and train[t - lo:t + hi].all() for t in rec.TT])
-        if min((ok & (rec.TC == 1)).sum(), (ok & (rec.TC == 0)).sum()) >= min_each:
-            folds.append((int(a), int(b), train))
-            keep[i] = True
-    return folds, keep
-
-
-def predict_folds(make, F, y, folds, proba=False):
-    """Pooled out-of-fold predictions (labels, or closed-class probabilities) for (train, test) folds."""
-    out = np.full(len(y), np.nan) if proba else np.zeros(len(y), int)
-    for tr, te in folds:
-        m = make().fit(F[tr], y[tr])
-        out[te] = m.predict_proba(F[te])[:, 1] if proba else m.predict(F[te])
-    return out
-
-
-# ----------------------------------------------------------------------------- uncertainty
-def ci(values, level=0.95):
-    values = np.asarray(values, float)
-    values = values[np.isfinite(values)]
-    a = (1 - level) / 2
-    return float(np.quantile(values, a)), float(np.quantile(values, 1 - a))
-
-
-def wilson(k, n, z=1.96):
-    """Wilson score interval for a binomial proportion k / n."""
-    p, d = k / n, 1 + z * z / n
-    c = (p + z * z / (2 * n)) / d
-    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return c - h, c + h
-
-
-class EpisodeBootstrap:
-    """Stratified bootstrap over episodes (the 24 units of replication) for balanced accuracy."""
-
-    def __init__(self, rec, n_boot=N_BOOT, seed=SEED):
-        self.rec = rec
-        rng = np.random.default_rng(seed)
-        self.W = np.zeros((n_boot, len(rec.ep_s)))
-        for lab in (0, 1):
-            idx = np.flatnonzero(rec.ep_lab == lab)
-            draws = idx[rng.integers(0, len(idx), (n_boot, len(idx)))]
-            np.add.at(self.W, (np.arange(n_boot)[:, None], draws), 1)
-        self.ep_n = np.bincount(rec.ep_id).astype(float)
-
-    def ba(self, pred):
-        """Bootstrap distribution of balanced accuracy of a full-length prediction vector."""
-        r = self.rec
-        correct = np.bincount(r.ep_id, weights=(pred == r.y).astype(float), minlength=len(r.ep_s))
-        closed = r.ep_lab == 1
-        W = self.W
-        return 0.5 * (W @ (correct * closed) / (W @ (self.ep_n * closed))
-                      + W @ (correct * ~closed) / (W @ (self.ep_n * ~closed)))
-
-
-def ba_with_ci(rec, pred, boot):
-    lo, hi = ci(boot.ba(pred))
-    return balanced_accuracy_score(rec.y, pred), lo, hi
+        train[max(0, lo - PURGE):hi + PURGE] = False
+        tr = {k: score(rec, *dets[k], region=train, window=window) for k in k_grid}
+        best = max(k_grid, key=lambda k: tr[k]["F1"])
+        chosen.append(best)
+        s = score(rec, *dets[best], region=test, window=window)
+        for c, key in ((1, "closures"), (0, "openings")):
+            h, m = map(int, s[key].split("/"))
+            hits[c] += h
+            n[c] += m
+        D += s["detections"]
+        log.append({"block": b, "k": best, "training F1": tr[best]["F1"], "events": s["events"], "found": s["hits"],
+                    "false alarms": s["false alarms"], "held-out F1": s["F1"]})
+    out = {**_summary(hits, n, D), "k chosen per block": chosen}
+    return (out, log) if details else out

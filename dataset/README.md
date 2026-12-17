@@ -12,7 +12,11 @@
 | Labels | `eye_state`: two codes (1/2 in this copy); the majority code is *eyes open* (55.12%). Labels were added from video. |
 | SHA-256 | `15996fffe9f5e9200bc36b08aaa28b1451f69e822363b2897744b4c8674ff185` |
 
-Known issues (see `notebooks/01_EDA.ipynb`): four transmission-error rows (898, 10386, 11509, 13179) with
-robust z-scores in the hundreds or more; amplitudes have no stated unit.
+Known issues (see `notebooks/01_EDA.ipynb`):
+
+- Four transmission-error rows (898, 10386, 11509, 13179) have robust z-scores of 228 or more. `src/data.py` replaces
+  each with the mean of its two neighbours.
+- The file states no amplitude unit. The values are read as microvolts, following the device specification.
+- The labels trail the eyes by about 0.3 s and leave out at least six blinks.
 
 If you replace the file, keep the same name and column layout; `src/data.py` validates the columns on load.

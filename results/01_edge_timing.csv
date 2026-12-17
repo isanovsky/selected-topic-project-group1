@@ -1,0 +1,3 @@
+,events,mean label delay (ms),SD of the delay (ms),median 10-90% time (ms)
+closures,9,297.7,32.1,101.6
+openings,10,317.2,81.7,168.0

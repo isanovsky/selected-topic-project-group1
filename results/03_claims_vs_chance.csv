@@ -1,0 +1,9 @@
+,claim,result,test
+1,eye-event steps at AF3 / AF4 exceed random times,p (Holm) = 0.003 / 0.003,"5,000 random-time draws"
+2,event size falls with distance from the eyes,"rho = -0.82, p = 0.0004","permutation, 14 channels"
+3,open or closed readable from a 1-s window,"BA = 0.521, p = 0.39",time-shifted labels
+4,opening labels scatter more than closing labels,p = 0.030,Brown-Forsythe
+5,reopening edges slower than closing edges,"p = 0.006 (medians), 0.110 (ranks)","permutation, Mann-Whitney"
+6,reopening slower than closing within blinks,"7 of 9, p = 0.18",sign test
+7,unlabelled blink-sized events only in open periods,"6 of 6, p = 0.023",binomial
+8,improved detector beats chance,"F1 = 0.64, null 95th percentile 0.23, p = 0.001",labels shifted in time

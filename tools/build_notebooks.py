@@ -15,14 +15,14 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import nb01_eda  # noqa: E402
-import nb02_audit  # noqa: E402
-import nb03_transitions  # noqa: E402
+import nb02_improvements  # noqa: E402
+import nb03_validation  # noqa: E402
 from nbtools import notebook  # noqa: E402
 
 NOTEBOOKS = {
     "01_EDA.ipynb": nb01_eda.CELLS,
-    "02_Replication_Leakage_Audit.ipynb": nb02_audit.CELLS,
-    "03_Transition_Detection.ipynb": nb03_transitions.CELLS,
+    "02_Helmet_Improvements.ipynb": nb02_improvements.CELLS,
+    "03_Validation.ipynb": nb03_validation.CELLS,
 }
 
 

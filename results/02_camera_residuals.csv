@@ -1,0 +1,3 @@
+,events,residual mean (ms),residual SD (ms),largest |residual| (ms)
+closures (leave-one-out),9,4.3,35.4,78.1
+openings,10,28.1,81.7,125.0

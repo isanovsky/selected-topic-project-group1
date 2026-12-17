@@ -1,1 +1,1 @@
-"""Shared code for the EEG eye-state notebooks (see README.md)."""
+"""Shared code for the helmet eye-event notebooks (see README.md)."""

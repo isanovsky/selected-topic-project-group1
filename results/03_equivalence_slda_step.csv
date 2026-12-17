@@ -1,5 +1,0 @@
-margin (F1),90% CI inside margin (equivalent),Step non-inferior to sLDA (one-sided 95%),share of resamples with |delta| < margin
-0.05,False,False,0.549
-0.1,False,False,0.8685
-0.15,True,True,0.9755
-0.2,True,True,0.9975

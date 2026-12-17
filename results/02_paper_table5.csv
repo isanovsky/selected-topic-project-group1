@@ -1,0 +1,6 @@
+,recomputed (%)
+"sensitivity, TP / (TP + FN)",90.1
+"specificity, TN / (TN + FP)",57.8
+"precision, TP / (TP + FP)",79.3
+"negative predictive value, TN / (TN + FN)",76.5
+"accuracy, (TP + TN) / all",78.6

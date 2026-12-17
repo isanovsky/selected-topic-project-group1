@@ -1,0 +1,7 @@
+,result
+"glitch rows identical at |z| > 20, 50 and 100",True
+rows / 117 s (EPOC rate is 128 Hz),128.03
+closures with a positive forehead step,10 of 10
+openings with a negative forehead step,8 of 11
+unlabelled blink-sized events inside open periods,6 of 6
+label changes that share the common camera delay,19 of 21

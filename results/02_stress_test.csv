@@ -1,0 +1,49 @@
+artifact,rule,size,recall,false alarms
+0.2-s movement bump,0.5 x max,0.5,0.6818181818181818,5.066666666666666
+0.2-s movement bump,0.5 x max,1.0,0.6818181818181818,6.966666666666667
+0.2-s movement bump,0.5 x max,2.0,0.42272727272727273,3.2
+0.2-s movement bump,0.5 x max,5.0,0.0,2.0
+0.2-s movement bump,0.5 x max,10.0,0.0,2.0
+0.2-s movement bump,0.5 x max,30.0,0.0,2.0
+0.2-s movement bump,0.5 x max,100.0,0.0,2.0
+0.2-s movement bump,0.5 x max,1000.0,0.0,2.0
+0.2-s movement bump,0.8 x max,0.5,0.22727272727272727,0.0
+0.2-s movement bump,0.8 x max,1.0,0.22424242424242422,0.7
+0.2-s movement bump,0.8 x max,2.0,0.034848484848484844,2.0
+0.2-s movement bump,0.8 x max,5.0,0.0,2.0
+0.2-s movement bump,0.8 x max,10.0,0.0,2.0
+0.2-s movement bump,0.8 x max,30.0,0.0,2.0
+0.2-s movement bump,0.8 x max,100.0,0.0,2.0
+0.2-s movement bump,0.8 x max,1000.0,0.0,2.0
+0.2-s movement bump,running,0.5,0.6818181818181818,6.133333333333334
+0.2-s movement bump,running,1.0,0.6818181818181818,7.533333333333333
+0.2-s movement bump,running,2.0,0.6818181818181818,7.833333333333333
+0.2-s movement bump,running,5.0,0.6787878787878788,8.0
+0.2-s movement bump,running,10.0,0.6712121212121213,8.666666666666666
+0.2-s movement bump,running,30.0,0.656060606060606,9.566666666666666
+0.2-s movement bump,running,100.0,0.6484848484848484,9.4
+0.2-s movement bump,running,1000.0,0.6484848484848484,10.0
+one-sample glitch,0.5 x max,0.5,0.6818181818181818,5.033333333333333
+one-sample glitch,0.5 x max,1.0,0.6818181818181818,5.033333333333333
+one-sample glitch,0.5 x max,2.0,0.6818181818181818,5.1
+one-sample glitch,0.5 x max,5.0,0.6818181818181818,5.366666666666666
+one-sample glitch,0.5 x max,10.0,0.6818181818181818,6.966666666666667
+one-sample glitch,0.5 x max,30.0,0.0,2.0
+one-sample glitch,0.5 x max,100.0,0.0,2.0
+one-sample glitch,0.5 x max,1000.0,0.0,2.0
+one-sample glitch,0.8 x max,0.5,0.22727272727272727,0.0
+one-sample glitch,0.8 x max,1.0,0.22727272727272727,0.0
+one-sample glitch,0.8 x max,2.0,0.22727272727272727,0.0
+one-sample glitch,0.8 x max,5.0,0.22727272727272727,0.0
+one-sample glitch,0.8 x max,10.0,0.2196969696969697,1.0666666666666667
+one-sample glitch,0.8 x max,30.0,0.0,2.0
+one-sample glitch,0.8 x max,100.0,0.0,2.0
+one-sample glitch,0.8 x max,1000.0,0.0,2.0
+one-sample glitch,running,0.5,0.6818181818181818,6.0
+one-sample glitch,running,1.0,0.6818181818181818,5.933333333333334
+one-sample glitch,running,2.0,0.6818181818181818,6.066666666666666
+one-sample glitch,running,5.0,0.6818181818181818,6.2
+one-sample glitch,running,10.0,0.6818181818181818,7.8
+one-sample glitch,running,30.0,0.6772727272727272,7.6
+one-sample glitch,running,100.0,0.6712121212121213,8.8
+one-sample glitch,running,1000.0,0.65,9.266666666666667

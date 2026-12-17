@@ -1,8 +1,7 @@
-"""Saving tables and locating the project root from a notebook."""
+"""Saving tables, and passing numbers and the random stream from one notebook to the next."""
 import json
 
 import numpy as np
-import pandas as pd
 
 from .config import RES_DIR
 
@@ -14,23 +13,27 @@ def save_table(df, name, index=True):
     return df
 
 
-def save_json(obj, name):
+def _plain(o):
+    if isinstance(o, np.generic):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(type(o))
+
+
+def save_carry(name, rng, **values):
+    """Store values plus the generator state, so the next notebook continues the same random stream."""
     RES_DIR.mkdir(exist_ok=True)
-
-    def conv(o):
-        if isinstance(o, (np.integer,)):
-            return int(o)
-        if isinstance(o, (np.floating,)):
-            return float(o)
-        if isinstance(o, np.ndarray):
-            return o.tolist()
-        raise TypeError(type(o))
-
     with open(RES_DIR / f"{name}.json", "w", encoding="utf-8") as f:
-        json.dump(obj, f, indent=2, default=conv)
+        json.dump({"rng": rng.bit_generator.state, **values}, f, default=_plain)
 
 
-def save_array(arr, name, columns=None):
-    """Save an out-of-fold prediction vector or matrix as CSV (row = sample)."""
-    RES_DIR.mkdir(exist_ok=True)
-    pd.DataFrame(np.asarray(arr), columns=columns).to_csv(RES_DIR / f"{name}.csv", index_label="sample")
+def load_carry(name):
+    """Return (generator, values) written by ``save_carry``."""
+    path = RES_DIR / f"{name}.json"
+    if not path.exists():
+        raise FileNotFoundError(f"results/{name}.json is missing; run the earlier notebook first")
+    values = json.loads(path.read_text(encoding="utf-8"))
+    rng = np.random.default_rng()
+    rng.bit_generator.state = values.pop("rng")
+    return rng, values
